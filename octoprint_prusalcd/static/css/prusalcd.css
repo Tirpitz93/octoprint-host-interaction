@@ -1,0 +1,33 @@
+.prusalcd-control {
+    padding: 8px;
+}
+
+.prusalcd-screen-frame {
+    overflow: auto;
+    padding: 8px;
+    background: #101810;
+    border: 2px solid #40513b;
+    border-radius: 4px;
+}
+
+#prusalcd-screen {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.prusalcd-status {
+    min-height: 1.5em;
+    margin: 6px 0;
+}
+
+.prusalcd-status.error {
+    color: #b94a48;
+}
+
+.prusalcd-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}

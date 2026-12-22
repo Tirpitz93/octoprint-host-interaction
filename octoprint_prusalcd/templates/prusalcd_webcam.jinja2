@@ -1,0 +1,13 @@
+<div id="prusalcd-control" class="prusalcd-control">
+  <div class="prusalcd-screen-frame">
+    <canvas id="prusalcd-screen" aria-label="Printer LCD display"></canvas>
+  </div>
+  <div class="prusalcd-status" data-bind="text: status, css: { error: hasError }" role="status"></div>
+  <div class="prusalcd-controls" aria-label="Remote LCD controls">
+    <button class="btn" data-bind="click: function () { sendInput('W'); }, enable: !busy()" title="Clockwise">&#8635;</button>
+    <button class="btn" data-bind="click: function () { sendInput('S'); }, enable: !busy()" title="Counterclockwise">&#8634;</button>
+    <button class="btn" data-bind="click: function () { sendInput('B'); }, enable: !busy()" title="Click">Click</button>
+    <button class="btn" data-bind="click: function () { sendInput('L'); }, enable: !busy()" title="Long press">Long press</button>
+    <button class="btn" data-bind="click: refresh, enable: !busy()" title="Refresh LCD">Refresh</button>
+  </div>
+</div>
