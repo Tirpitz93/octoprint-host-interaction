@@ -89,8 +89,18 @@ class PluginApiTests(unittest.TestCase):
 
     def test_control_panel_template_and_meatpack_setting(self):
         templates = self.plugin.get_template_configs()
-        self.assertIn("webcam", [template["type"] for template in templates])
+        template_types = [template["type"] for template in templates]
+        self.assertIn("generic", template_types)
+        self.assertNotIn("webcam", template_types)
+        generic_template = next(template for template in templates if template["type"] == "generic")
+        self.assertEqual(generic_template["template"], "prusalcd_generic.jinja2")
         self.assertEqual(self.plugin.get_settings_defaults(), {"meatpack_active": False})
+
+    def test_serial_connection_uses_octoprint_current_connection(self):
+        serial_connection = types.SimpleNamespace(connector="serial")
+        self.plugin._printer = types.SimpleNamespace(current_connection=serial_connection)
+
+        self.assertIs(self.plugin._serial_connection(), serial_connection)
 
 
 class FakeBridge:

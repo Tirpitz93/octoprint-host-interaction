@@ -1,7 +1,7 @@
 import threading
 
 from .protocol import ProtocolError, input_command, is_error_line, parse_snapshot
-from .transport import SerialBusy, SerialUnavailable
+from .transport import SerialBusy, SerialUnavailable, SerialWriteUncertain
 
 
 class BridgeError(Exception):
@@ -101,7 +101,12 @@ class SerialLcdBridge:
                     if self._pending is transaction:
                         self._pending = None
                 raise BridgeBusy(str(exc)) from exc
-            except (SerialUnavailable, OSError) as exc:
+            except SerialUnavailable as exc:
+                with self._state_lock:
+                    if self._pending is transaction:
+                        self._pending = None
+                raise BridgeUnavailable(str(exc)) from exc
+            except (SerialWriteUncertain, OSError) as exc:
                 with self._state_lock:
                     self._poisoned = True
                     if self._pending is transaction:

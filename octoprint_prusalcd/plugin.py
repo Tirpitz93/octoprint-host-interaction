@@ -25,7 +25,7 @@ class PrusaLcdPlugin(
 
     def get_template_configs(self):
         return [
-            {"type": "webcam", "custom_bindings": True},
+            {"type": "generic", "template": "prusalcd_generic.jinja2", "custom_bindings": True},
             {"type": "settings", "custom_bindings": False},
         ]
 
@@ -81,8 +81,8 @@ class PrusaLcdPlugin(
             flask.abort(503, description=str(exc))
 
     def _serial_connection(self):
-        connection = getattr(self, "_connection", None)
+        printer = getattr(self, "_printer", None)
+        connection = getattr(printer, "current_connection", None)
         if getattr(connection, "connector", None) == "serial":
             return connection
-        printer = getattr(self, "_printer", None)
-        return getattr(printer, "connection", None)
+        return None

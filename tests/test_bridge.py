@@ -11,7 +11,12 @@ from octoprint_prusalcd.bridge import (
     SerialLcdBridge,
 )
 from octoprint_prusalcd.protocol import ProtocolError, input_command, parse_snapshot
-from octoprint_prusalcd.transport import SerialBusy, SerialConnectorTransport, SerialUnavailable
+from octoprint_prusalcd.transport import (
+    SerialBusy,
+    SerialConnectorTransport,
+    SerialUnavailable,
+    SerialWriteUncertain,
+)
 
 
 def snapshot_frame(width=2, height=1):
@@ -147,6 +152,23 @@ class BridgeTests(unittest.TestCase):
             bridge.snapshot()
         bridge.reset()
 
+    def test_prewrite_unavailability_can_be_retried(self):
+        attempts = []
+        bridge = None
+
+        def writer(_command):
+            attempts.append(None)
+            if len(attempts) == 1:
+                raise SerialUnavailable("connector not ready")
+            bridge.ingest_line("LCD OK\n")
+
+        bridge = self.make_bridge(writer)
+        with self.assertRaises(BridgeUnavailable):
+            bridge.input("B")
+
+        self.assertEqual(bridge.input("B"), {"status": "ok", "flag": "B"})
+        self.assertEqual(len(attempts), 2)
+
 
 class SerialTransportTests(unittest.TestCase):
     def make_transport(self, streaming=False, sd_printing=False, meatpack=False):
@@ -204,7 +226,11 @@ class SerialTransportTests(unittest.TestCase):
                 transport.write_line(command)
 
         serial.write = lambda _data: 1
-        with self.assertRaises(SerialUnavailable):
+        with self.assertRaises(SerialWriteUncertain):
+            transport.write_line("M940")
+
+        serial.write = lambda _data: (_ for _ in ()).throw(OSError("closed"))
+        with self.assertRaises(SerialWriteUncertain):
             transport.write_line("M940")
 
     def test_missing_sender_state_is_not_assumed_safe(self):

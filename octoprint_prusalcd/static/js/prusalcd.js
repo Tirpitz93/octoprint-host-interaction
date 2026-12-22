@@ -1,4 +1,22 @@
 $(function () {
+    function placeControlPanel() {
+        var panel = document.getElementById("prusalcd-control");
+        if (!panel) {
+            return;
+        }
+
+        var webcamContainer = document.getElementById("webcam_plugins_container");
+        if (webcamContainer && webcamContainer.parentNode) {
+            webcamContainer.parentNode.insertBefore(panel, webcamContainer.nextSibling);
+            return;
+        }
+
+        var controlContainer = document.getElementById("control");
+        if (controlContainer) {
+            controlContainer.appendChild(panel);
+        }
+    }
+
     function PrusaLcdViewModel() {
         var self = this;
 
@@ -48,6 +66,7 @@ $(function () {
         };
 
         self.onAfterBinding = function () {
+            placeControlPanel();
             self.refresh();
             self.poller = window.setInterval(self.refresh, 3500);
         };

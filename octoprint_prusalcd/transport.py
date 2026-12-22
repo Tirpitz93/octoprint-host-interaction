@@ -12,6 +12,10 @@ class SerialBusy(RuntimeError):
     pass
 
 
+class SerialWriteUncertain(RuntimeError):
+    pass
+
+
 class SerialConnectorTransport:
     def __init__(self, connection_getter, meatpack_enabled=lambda: False):
         self._connection_getter = connection_getter
@@ -52,6 +56,6 @@ class SerialConnectorTransport:
             try:
                 written = serial.write(payload)
             except Exception as exc:
-                raise SerialUnavailable("OctoPrint serial write failed") from exc
+                raise SerialWriteUncertain("OctoPrint serial write failed") from exc
             if written != len(payload):
-                raise SerialUnavailable("OctoPrint serial write was incomplete")
+                raise SerialWriteUncertain("OctoPrint serial write was incomplete")

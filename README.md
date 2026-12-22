@@ -7,7 +7,7 @@ This plugin mirrors the firmware's current LCD in OctoPrint's **Control** panel 
 - OctoPrint 2.0 or newer with its bundled **serial connector** is required. The plugin uses capability-checked private serial-connector internals because OctoPrint does not currently expose an API for unnumbered out-of-band serial writes; it fails closed if those internals or sender synchronization are unavailable.
 - The firmware must include the Prusa serial LCD host-interaction commands. Other connectors, including Moonraker, are not supported.
 - From this repository's root, install with `pip install ./octoprint_prusalcd`, then restart OctoPrint and confirm **Prusa LCD Control** is enabled.
-- The display is embedded in the Control panel's webcam area. The plugin uses one request at a time and polls the screen every 3.5 seconds.
+- The LCD appears below the webcam in the **Control** tab; it does not replace the camera view. If webcam display is disabled, the LCD is placed in the Control panel instead. The plugin uses one request at a time and polls the screen every 3.5 seconds.
 
 ## Controls and serial limits
 
@@ -46,4 +46,10 @@ Run the plugin's standard-library tests from the repository root:
 
 ```sh
 PYTHONPATH=octoprint_prusalcd python3 -m unittest discover -s octoprint_prusalcd/tests -v
+```
+
+Run the Control-tab placement checks with Node.js:
+
+```sh
+node --test octoprint_prusalcd/tests/test_prusalcd_layout.js
 ```
